@@ -39,16 +39,16 @@
         </rowConstraints>
          <children>
             <Label text="Tipo de producto" />
-            <ComboBox fx:id="cboTipoProducto" prefWidth="150.0" GridPane.columnIndex="1" />
+            <ComboBox fx:id="cboTipoProducto" prefWidth="150.0" promptText="Seleccione " GridPane.columnIndex="1" />
             <Label text="Nombre" GridPane.rowIndex="1" />
-            <TextField fx:id="txtNombre" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <TextField fx:id="txtNombre" promptText="Ej: jugo" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             <Label text="Marca" GridPane.rowIndex="2" />
-            <TextField fx:id="txtMarca" prefWidth="151.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-            <Label text="Fecha elavoracion" GridPane.rowIndex="3" />
+            <TextField fx:id="txtMarca" prefWidth="151.0" promptText="Ej: Fruna" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Label text="Fecha elaboración" GridPane.rowIndex="3" />
             <Label text="Cantidad" GridPane.rowIndex="4" />
-            <TextField fx:id="txtCantidad" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <TextField fx:id="txtCantidad" promptText="Ej: 50" GridPane.columnIndex="1" GridPane.rowIndex="4" />
             <Label text="Consumo mensual" GridPane.rowIndex="5" />
-            <TextField fx:id="txtConsumoMensual" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            <TextField fx:id="txtConsumoMensual" promptText="Ej: 50" GridPane.columnIndex="1" GridPane.rowIndex="5" />
             <DatePicker fx:id="dateFechaElaboracion" GridPane.columnIndex="1" GridPane.rowIndex="3" />
          </children>
       </GridPane>
@@ -67,7 +67,7 @@
             <TableColumn fx:id="colReposicion" prefWidth="75.0" text="Reposición" />
         </columns>
       </TableView>
-      <Button layoutX="154.0" layoutY="356.0" mnemonicParsing="false" onAction="#btnEditar" prefHeight="25.0" prefWidth="131.0" text="Editar" />
+      <Button layoutX="154.0" layoutY="356.0" mnemonicParsing="false" onAction="#btnEditar" prefHeight="25.0" prefWidth="131.0" text="Editar / Guardar" />
       <Button layoutX="14.0" layoutY="395.0" mnemonicParsing="false" onAction="#btnBorrar" prefHeight="25.0" prefWidth="131.0" text="Borrar" />
       <GridPane layoutX="14.0" layoutY="260.0" prefHeight="89.0" prefWidth="280.0">
         <columnConstraints>
@@ -83,7 +83,7 @@
          <children>
             <Label fx:id="lblOrigen" text="Origen" GridPane.rowIndex="1" />
             <CheckBox fx:id="checkGasificado" mnemonicParsing="false" text="Gasificado" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-            <ComboBox fx:id="cboOrigen" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <ComboBox fx:id="cboOrigen" prefWidth="150.0" promptText="Seleccione " GridPane.columnIndex="1" GridPane.rowIndex="1" />
          </children>
       </GridPane>
       <Label layoutX="14.0" layoutY="246.0" text="Detalle">
@@ -99,7 +99,7 @@
                   <Insets bottom="5.0" />
                </padding>
             </Label>
-            <TextField fx:id="txtBusquedaNombre" layoutX="14.0" layoutY="80.0" prefHeight="25.0" prefWidth="272.0">
+            <TextField fx:id="txtBusquedaNombre" layoutX="14.0" layoutY="80.0" prefHeight="25.0" prefWidth="272.0" promptText=" Introduzca nombre de producto a buscar">
                <padding>
                   <Insets top="5.0" />
                </padding>
@@ -115,13 +115,13 @@
               </rowConstraints>
                <children>
                   <Label text="Marca" />
-                  <TextField fx:id="txtBusquedaMarca" prefHeight="25.0" prefWidth="131.0" GridPane.rowIndex="1">
+                  <TextField fx:id="txtBusquedaMarca" prefHeight="25.0" prefWidth="131.0" promptText="Introdusca la marca a buscar" GridPane.rowIndex="1">
                      <GridPane.margin>
                         <Insets right="5.0" />
                      </GridPane.margin>
                   </TextField>
                   <Label text="Detalle" GridPane.columnIndex="1" />
-                  <ComboBox fx:id="cboBusquedaDetalle" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                  <ComboBox fx:id="cboBusquedaDetalle" prefWidth="150.0" promptText="Seleccione" GridPane.columnIndex="1" GridPane.rowIndex="1">
                      <GridPane.margin>
                         <Insets left="5.0" />
                      </GridPane.margin>
@@ -132,6 +132,6 @@
             <ListView fx:id="listViewResBusqueda" layoutX="14.0" layoutY="207.0" prefHeight="216.0" prefWidth="272.0" />
          </children>
       </Pane>
-      <Button fx:id="botonCancelar" layoutX="154.0" layoutY="356.0" mnemonicParsing="false" onAction="#btnCancelar" prefHeight="25.0" prefWidth="131.0" text="Cancelar" />
+      <Button fx:id="botonCancelar" layoutX="154.0" layoutY="395.0" mnemonicParsing="false" onAction="#btnCancelar" prefHeight="25.0" prefWidth="131.0" text="Cancelar" />
    </children>
 </AnchorPane>

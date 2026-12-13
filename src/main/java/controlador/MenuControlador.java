@@ -21,42 +21,6 @@ public class MenuControlador {
     private int siguienteId = 1;
 
     @FXML
-    public void initialize(){
-        System.out.println("Controlador cargado");
-        cboTipoProducto.getItems().addAll("Liquido","Congelado");
-        cboOrigen.getItems().addAll("Animal","Vegetal","Otro");
-        cboTipoProducto.setOnAction(e -> actualizarCamposPorTipo());
-
-        colId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getId()).asObject());
-        colNombre.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNombre()));
-        colMarca.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMarca()));
-        colFecha.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getFechaElaboracion().toString()));
-        colStock.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().obtenerEstadoStock()));
-        colCantidad.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getCantidad()).asObject());
-        colConsumo.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getConsumoMensual()).asObject());
-        colTipo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTipo()));
-        colDetalle.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().obtenerDetalle()));
-        colReposicion.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().necesitaReposicion() ? "Sí" : "No"));
-
-        tblContenido.setItems(listaProductos);
-        tblContenido.getSelectionModel().clearSelection();
-        cboTipoProducto.setDisable(false);
-
-        tblContenido.getSelectionModel().selectedItemProperty().addListener(
-                (obs, anterior, seleccionado) -> {
-                    if (seleccionado != null) {
-                        cargarEnFormulario(seleccionado);
-                    }
-                });
-
-        actualizarCamposPorTipo();
-
-        listaProductos.add(new Liquido(1, "Agua mineral", "Cachantun",
-                LocalDate.of(2026, 1, 10), 15, 30, true));
-    }
-
-
-    @FXML
     private ComboBox<String> cboBusquedaDetalle;
 
     @FXML
@@ -118,6 +82,36 @@ public class MenuControlador {
 
     @FXML
     private TextField txtNombre;
+
+    @FXML
+    public void initialize(){
+        System.out.println("Controlador cargado");
+        cboTipoProducto.getItems().addAll("Liquido","Congelado");
+        cboOrigen.getItems().addAll("Animal","Vegetal","Otro");
+        cboTipoProducto.setOnAction(e -> actualizarCamposPorTipo());
+
+        colId.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getId()).asObject());
+        colNombre.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNombre()));
+        colMarca.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getMarca()));
+        colFecha.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getFechaElaboracion().toString()));
+        colStock.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().obtenerEstadoStock()));
+        colCantidad.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getCantidad()).asObject());
+        colConsumo.setCellValueFactory(d -> new SimpleIntegerProperty(d.getValue().getConsumoMensual()).asObject());
+        colTipo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTipo()));
+        colDetalle.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().obtenerDetalle()));
+        colReposicion.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().necesitaReposicion() ? "Sí" : "No"));
+
+        tblContenido.setItems(listaProductos);
+
+        tblContenido.getSelectionModel().selectedItemProperty().addListener(
+                (obs, anterior, seleccionado) -> {
+                    if (seleccionado != null) {
+                        cargarEnFormulario(seleccionado);
+                    }
+                });
+
+        actualizarCamposPorTipo();
+    }
 
     @FXML
     void btnAgregar(ActionEvent event) {
@@ -240,6 +234,9 @@ public class MenuControlador {
         }
     }
     private void limpiarFormulario() {
+        tblContenido.getSelectionModel().clearSelection();
+        cboTipoProducto.setDisable(false);
+
         cboTipoProducto.setValue(null);
         txtNombre.clear();
         txtMarca.clear();
