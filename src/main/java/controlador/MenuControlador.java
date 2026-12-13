@@ -168,9 +168,11 @@ public class MenuControlador {
             return;
         }
 
-        // PENDIENTE (Barb): cuando exista eliminarProducto en GestorInventario,
-        // descomentar la siguiente línea:
-        // gestor.eliminarProducto(seleccionado.getId());
+        boolean eliminado = gestor.eliminarProducto(seleccionado.getId());
+        if (!eliminado) {
+            mostrarError("No se encontró el producto para eliminarlo.");
+            return;
+        }
 
         actualizarTabla();
         limpiarFormulario();
