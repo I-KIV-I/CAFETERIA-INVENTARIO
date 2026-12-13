@@ -29,6 +29,22 @@ public class GestorInventario {
     }
 
 
+    // eliminar producto
+
+    public boolean eliminarProducto(int id) {
+
+        for (Producto producto : productos) {
+
+            if (producto.getId() == id) {
+
+                productos.remove(producto);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // sobrecarga 1: nombre
 
     public ArrayList<Producto> buscarProducto(String nombre) {
