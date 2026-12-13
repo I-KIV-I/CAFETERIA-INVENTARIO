@@ -72,7 +72,7 @@
           <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
         </rowConstraints>
          <children>
-            <Label text="Origen" />
+            <Label fx:id="lblOrigen" text="Origen" />
             <CheckBox fx:id="checkGasificado" mnemonicParsing="false" text="Gasificado" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             <ComboBox fx:id="cboOrigen" prefWidth="150.0" GridPane.columnIndex="1" />
          </children>

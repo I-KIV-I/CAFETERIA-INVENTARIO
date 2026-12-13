@@ -8,22 +8,47 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Label;
 
 public class MenuControlador {
 
     @FXML
     public void initialize(){
         System.out.println("Controlador cargado");
+        cboTipoProducto.getItems().addAll("Liquido","Congelado");
+        cboOrigen.getItems().addAll("Animal","Vegetal","Otro");
+        cboTipoProducto.setOnAction(e -> actualizarCamposPorTipo());
+        actualizarCamposPorTipo();
+    }
+    private void actualizarCamposPorTipo() {
+        String tipo = cboTipoProducto.getValue();   // lo que eligió el usuario (o null)
+
+        boolean esLiquido = "Liquido".equals(tipo);
+        boolean esCongelado = "Congelado".equals(tipo);
+
+        checkGasificado.setDisable(!esLiquido);
+        if(!esLiquido){
+            checkGasificado.setSelected(false);
+        }
+
+        lblOrigen.setDisable(!esCongelado);
+        cboOrigen.setDisable(!esCongelado);
+        if (!esCongelado){
+            cboOrigen.setValue(null);
+        }
     }
 
     @FXML
-    private ComboBox<?> cboBusquedaDetalle;
+    private ComboBox<String> cboBusquedaDetalle;
 
     @FXML
-    private ComboBox<?> cboOrigen;
+    private ComboBox<String> cboOrigen;
 
     @FXML
-    private ComboBox<?> cboTipoProducto;
+    private Label lblOrigen;
+
+    @FXML
+    private ComboBox<String> cboTipoProducto;
 
     @FXML
     private CheckBox checkGasificado;
