@@ -156,7 +156,24 @@ public class MenuControlador {
 
     @FXML
     void btnBorrar(ActionEvent event) {
+        Producto seleccionado = tblContenido.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Selecciona un producto de la tabla para borrarlo.");
+            return;
+        }
 
+        boolean confirmado = confirmar("¿Eliminar \"" + seleccionado.getNombre()
+                + "\" (" + seleccionado.getMarca() + ")?");
+        if (!confirmado) {
+            return;
+        }
+
+        // PENDIENTE (Barb): cuando exista eliminarProducto en GestorInventario,
+        // descomentar la siguiente línea:
+        // gestor.eliminarProducto(seleccionado.getId());
+
+        actualizarTabla();
+        limpiarFormulario();
     }
 
     @FXML
@@ -235,6 +252,15 @@ public class MenuControlador {
         alerta.setContentText(mensaje);
         alerta.showAndWait();
     }
+
+    private boolean confirmar(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("Confirmar");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        return alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
     private Producto crearProductoDesdeFormulario(int id, String tipo) {
         String nombre = txtNombre.getText();
         String marca = txtMarca.getText();
