@@ -39,6 +39,15 @@ public class MenuControlador {
         colReposicion.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().necesitaReposicion() ? "Sí" : "No"));
 
         tblContenido.setItems(listaProductos);
+        tblContenido.getSelectionModel().clearSelection();
+        cboTipoProducto.setDisable(false);
+
+        tblContenido.getSelectionModel().selectedItemProperty().addListener(
+                (obs, anterior, seleccionado) -> {
+                    if (seleccionado != null) {
+                        cargarEnFormulario(seleccionado);
+                    }
+                });
 
         actualizarCamposPorTipo();
 
@@ -112,6 +121,10 @@ public class MenuControlador {
 
     @FXML
     void btnAgregar(ActionEvent event) {
+        if (tblContenido.getSelectionModel().getSelectedItem() != null) {
+            mostrarError("Hay un producto seleccionado. Pulsa Cancelar para ingresar uno nuevo.");
+            return;
+        }
         try {
             String tipo = cboTipoProducto.getValue();
             if (tipo == null) {
@@ -119,24 +132,7 @@ public class MenuControlador {
                 return;
             }
 
-            // 1) Leer los campos comunes
-            String nombre = txtNombre.getText();
-            String marca = txtMarca.getText();
-            LocalDate fecha = dateFechaElaboracion.getValue();
-            int cantidad = Integer.parseInt(txtCantidad.getText().trim());
-            int consumo = Integer.parseInt(txtConsumoMensual.getText().trim());
-
-            // 2) Crear el objeto según el tipo
-            Producto producto;
-            if (tipo.equals("Liquido")) {
-                producto = new Liquido(siguienteId, nombre, marca, fecha,
-                        cantidad, consumo, checkGasificado.isSelected());
-            } else {
-                producto = new Congelado(siguienteId, nombre, marca, fecha,
-                        cantidad, consumo, cboOrigen.getValue());
-            }
-
-            // 3) Guardar, refrescar y limpiar
+            Producto producto = crearProductoDesdeFormulario(siguienteId, tipo);
             gestor.registrarProducto(producto);
             siguienteId++;
             actualizarTabla();
@@ -156,7 +152,45 @@ public class MenuControlador {
 
     @FXML
     void btnEditar(ActionEvent event) {
+        Producto seleccionado = tblContenido.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarError("Selecciona un producto de la tabla para editarlo.");
+            return;
+        }
 
+        try {
+            // 1) Probar: crear un producto temporal con los datos nuevos.
+            //    Si algo es inválido, falla aquí y el original queda intacto.
+            Producto nuevo = crearProductoDesdeFormulario(
+                    seleccionado.getId(), seleccionado.getTipo());
+
+            // 2) Copiar los datos ya validados al producto original
+            seleccionado.setNombre(nuevo.getNombre());
+            seleccionado.setMarca(nuevo.getMarca());
+            seleccionado.setFechaElaboracion(nuevo.getFechaElaboracion());
+            seleccionado.setCantidad(nuevo.getCantidad());
+            seleccionado.setConsumoMensual(nuevo.getConsumoMensual());
+
+            if (seleccionado instanceof Liquido liquidoOriginal
+                    && nuevo instanceof Liquido liquidoNuevo) {
+                liquidoOriginal.setConGas(liquidoNuevo.isConGas());
+            } else if (seleccionado instanceof Congelado congeladoOriginal
+                    && nuevo instanceof Congelado congeladoNuevo) {
+                congeladoOriginal.setOrigen(congeladoNuevo.getOrigen());
+            }
+
+            actualizarTabla();
+            limpiarFormulario();
+
+        } catch (NumberFormatException e) {
+            mostrarError("Cantidad y consumo mensual deben ser números enteros.");
+        } catch (IllegalArgumentException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+    @FXML
+    void btnCancelar(ActionEvent event) {
+        limpiarFormulario();
     }
 
     @FXML
@@ -190,7 +224,21 @@ public class MenuControlador {
         alerta.setContentText(mensaje);
         alerta.showAndWait();
     }
+    private Producto crearProductoDesdeFormulario(int id, String tipo) {
+        String nombre = txtNombre.getText();
+        String marca = txtMarca.getText();
+        LocalDate fecha = dateFechaElaboracion.getValue();
+        int cantidad = Integer.parseInt(txtCantidad.getText().trim());
+        int consumo = Integer.parseInt(txtConsumoMensual.getText().trim());
 
+        if (tipo.equals("Liquido")) {
+            return new Liquido(id, nombre, marca, fecha,
+                    cantidad, consumo, checkGasificado.isSelected());
+        } else {
+            return new Congelado(id, nombre, marca, fecha,
+                    cantidad, consumo, cboOrigen.getValue());
+        }
+    }
     private void limpiarFormulario() {
         cboTipoProducto.setValue(null);
         txtNombre.clear();
@@ -206,6 +254,24 @@ public class MenuControlador {
     private void actualizarTabla() {
         // buscarProducto("") devuelve todos los productos
         listaProductos.setAll(gestor.buscarProducto(""));
+    }
+
+    private void cargarEnFormulario(Producto p) {
+        cboTipoProducto.setValue(p.getTipo());
+        actualizarCamposPorTipo();
+        cboTipoProducto.setDisable(true);      // el tipo no se puede cambiar al editar
+
+        txtNombre.setText(p.getNombre());
+        txtMarca.setText(p.getMarca());
+        dateFechaElaboracion.setValue(p.getFechaElaboracion());
+        txtCantidad.setText(String.valueOf(p.getCantidad()));
+        txtConsumoMensual.setText(String.valueOf(p.getConsumoMensual()));
+
+        if (p instanceof Liquido liquido) {
+            checkGasificado.setSelected(liquido.isConGas());
+        } else if (p instanceof Congelado congelado) {
+            cboOrigen.setValue(congelado.getOrigen());
+        }
     }
 
 }

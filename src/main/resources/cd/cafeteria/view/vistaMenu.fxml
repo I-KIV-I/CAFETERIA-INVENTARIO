@@ -63,7 +63,7 @@
             <TableColumn fx:id="colDetalle" prefWidth="75.0" text="Detalle" />
             <TableColumn fx:id="colCantidad" prefWidth="60.0" text="Cantidad" />
             <TableColumn fx:id="colConsumo" prefWidth="60.0" text="Consumo" />
-            <TableColumn fx:id="colStock" prefWidth="75.0" text="Stock" />
+            <TableColumn fx:id="colStock" prefWidth="75.0" text="Estado" />
             <TableColumn fx:id="colReposicion" prefWidth="75.0" text="Reposición" />
         </columns>
       </TableView>
@@ -132,5 +132,6 @@
             <ListView fx:id="listViewResBusqueda" layoutX="14.0" layoutY="207.0" prefHeight="216.0" prefWidth="272.0" />
          </children>
       </Pane>
+      <Button fx:id="botonCancelar" layoutX="154.0" layoutY="356.0" mnemonicParsing="false" onAction="#btnCancelar" prefHeight="25.0" prefWidth="131.0" text="Cancelar" />
    </children>
 </AnchorPane>
