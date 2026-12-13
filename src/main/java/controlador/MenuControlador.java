@@ -19,6 +19,8 @@ public class MenuControlador {
     private final GestorInventario gestor = new GestorInventario();
     private final ObservableList<Producto> listaProductos = FXCollections.observableArrayList();
     private int siguienteId = 1;
+    private final ObservableList<Producto> resultadosBusqueda =
+            FXCollections.observableArrayList();
 
     @FXML
     private ComboBox<String> cboBusquedaDetalle;
@@ -39,7 +41,7 @@ public class MenuControlador {
     private DatePicker dateFechaElaboracion;
 
     @FXML
-    private ListView<?> listViewResBusqueda;
+    private ListView<Producto> listViewResBusqueda;
 
     @FXML
     private TableView<Producto> tblContenido;
@@ -109,6 +111,19 @@ public class MenuControlador {
                         cargarEnFormulario(seleccionado);
                     }
                 });
+
+        cboBusquedaDetalle.getItems().addAll(
+                "Todos", "Con gas", "Sin gas", "Animal", "Vegetal", "Otro");
+        cboBusquedaDetalle.setValue("Todos");
+
+        listViewResBusqueda.setItems(resultadosBusqueda);
+
+        // Buscar automáticamente cada vez que cambie algo
+        txtBusquedaNombre.textProperty().addListener((obs, anterior, nuevo) -> buscar());
+        txtBusquedaMarca.textProperty().addListener((obs, anterior, nuevo) -> buscar());
+        cboBusquedaDetalle.setOnAction(e -> buscar());
+
+        buscar();   // muestra todo al abrir
 
         actualizarCamposPorTipo();
     }
@@ -189,7 +204,9 @@ public class MenuControlador {
 
     @FXML
     void btnLimpiarBusqueda(ActionEvent event) {
-
+        txtBusquedaNombre.clear();
+        txtBusquedaMarca.clear();
+        cboBusquedaDetalle.setValue("Todos");
     }
 
     private void actualizarCamposPorTipo() {
@@ -251,6 +268,7 @@ public class MenuControlador {
     private void actualizarTabla() {
         // buscarProducto("") devuelve todos los productos
         listaProductos.setAll(gestor.buscarProducto(""));
+        buscar();
     }
 
     private void cargarEnFormulario(Producto p) {
@@ -269,7 +287,18 @@ public class MenuControlador {
         } else if (p instanceof Congelado congelado) {
             cboOrigen.setValue(congelado.getOrigen());
         }
-    }
 
+    }
+    private void buscar() {
+        String detalle = cboBusquedaDetalle.getValue();
+        if (detalle == null || detalle.equals("Todos")) {
+            detalle = "";   // vacío significa "no filtrar por detalle"
+        }
+
+        resultadosBusqueda.setAll(gestor.buscarProducto(
+                txtBusquedaNombre.getText(),
+                txtBusquedaMarca.getText(),
+                detalle));
+    }
 }
 
