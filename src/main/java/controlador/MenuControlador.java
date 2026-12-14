@@ -1,6 +1,10 @@
 package controlador;
 
-import inventario.modelo.GestorInventario;
+import inventario.dao.ProductoDAOMySQL;
+import inventario.repository.PersistenciaException;
+import inventario.repository.ProductoRepository;
+import javafx.application.Platform;
+
 import inventario.modelo.Liquido;
 import inventario.modelo.Producto;
 import inventario.modelo.Congelado;
@@ -16,9 +20,10 @@ import java.time.LocalDate;
 
 public class MenuControlador {
 
-    private final GestorInventario gestor = new GestorInventario();
+    private final ProductoRepository repositorio = new ProductoRepository(new ProductoDAOMySQL());
+
     private final ObservableList<Producto> listaProductos = FXCollections.observableArrayList();
-    private int siguienteId = 1;
+
     private final ObservableList<Producto> resultadosBusqueda =
             FXCollections.observableArrayList();
 
@@ -126,6 +131,13 @@ public class MenuControlador {
         buscar();   // muestra todo al abrir
 
         actualizarCamposPorTipo();
+
+        try {
+            repositorio.inicializar();   // crea la base y las tablas si no existen, y carga los datos
+            actualizarTabla();
+        } catch (PersistenciaException e) {
+            Platform.runLater(() -> mostrarError(e.getMessage()));
+        }
     }
 
     @FXML
@@ -141,15 +153,16 @@ public class MenuControlador {
                 return;
             }
 
-            Producto producto = crearProductoDesdeFormulario(siguienteId, tipo);
-            gestor.registrarProducto(producto);
-            siguienteId++;
+            Producto producto = crearProductoDesdeFormulario(0, tipo);   // 0 = aún sin ID; lo genera MySQL
+            repositorio.registrar(producto);
             actualizarTabla();
             limpiarFormulario();
 
         } catch (NumberFormatException e) {
             mostrarError("Cantidad y consumo mensual deben ser números enteros.");
         } catch (IllegalArgumentException e) {
+            mostrarError(e.getMessage());
+        } catch (PersistenciaException e) {
             mostrarError(e.getMessage());
         }
     }
@@ -168,14 +181,13 @@ public class MenuControlador {
             return;
         }
 
-        boolean eliminado = gestor.eliminarProducto(seleccionado.getId());
-        if (!eliminado) {
-            mostrarError("No se encontró el producto para eliminarlo.");
-            return;
+        try {
+            repositorio.eliminar(seleccionado.getId());
+            actualizarTabla();
+            limpiarFormulario();
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
         }
-
-        actualizarTabla();
-        limpiarFormulario();
     }
 
     @FXML
@@ -187,26 +199,9 @@ public class MenuControlador {
         }
 
         try {
-            // 1) Probar: crear un producto temporal con los datos nuevos.
-            //    Si algo es inválido, falla aquí y el original queda intacto.
             Producto nuevo = crearProductoDesdeFormulario(
                     seleccionado.getId(), seleccionado.getTipo());
-
-            // 2) Copiar los datos ya validados al producto original
-            seleccionado.setNombre(nuevo.getNombre());
-            seleccionado.setMarca(nuevo.getMarca());
-            seleccionado.setFechaElaboracion(nuevo.getFechaElaboracion());
-            seleccionado.setCantidad(nuevo.getCantidad());
-            seleccionado.setConsumoMensual(nuevo.getConsumoMensual());
-
-            if (seleccionado instanceof Liquido liquidoOriginal
-                    && nuevo instanceof Liquido liquidoNuevo) {
-                liquidoOriginal.setConGas(liquidoNuevo.isConGas());
-            } else if (seleccionado instanceof Congelado congeladoOriginal
-                    && nuevo instanceof Congelado congeladoNuevo) {
-                congeladoOriginal.setOrigen(congeladoNuevo.getOrigen());
-            }
-
+            repositorio.actualizar(nuevo);   // valida primero y luego actualiza la base por ID
             actualizarTabla();
             limpiarFormulario();
 
@@ -214,8 +209,11 @@ public class MenuControlador {
             mostrarError("Cantidad y consumo mensual deben ser números enteros.");
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage());
+        } catch (PersistenciaException e) {
+            mostrarError(e.getMessage());
         }
     }
+
     @FXML
     void btnCancelar(ActionEvent event) {
         limpiarFormulario();
@@ -294,8 +292,8 @@ public class MenuControlador {
     }
 
     private void actualizarTabla() {
-        // buscarProducto("") devuelve todos los productos
-        listaProductos.setAll(gestor.buscarProducto(""));
+        // el repositorio entrega todos los productos guardados en la base de datos
+        listaProductos.setAll(repositorio.obtenerTodos());
         buscar();
     }
 
@@ -323,10 +321,9 @@ public class MenuControlador {
             detalle = "";   // vacío significa "no filtrar por detalle"
         }
 
-        resultadosBusqueda.setAll(gestor.buscarProducto(
+        resultadosBusqueda.setAll(repositorio.buscar(
                 txtBusquedaNombre.getText(),
                 txtBusquedaMarca.getText(),
                 detalle));
     }
 }
-
